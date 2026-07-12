@@ -1354,6 +1354,7 @@ perfmon_init_maps(void)
                 case ZEN2_RYZEN:
                 case ZEN2_RYZEN2:
                 case ZEN2_RYZEN3:
+                case ZEN2_LUCIENNE:
                     eventHash = zen2_arch_events;
                     perfmon_numArchEvents = perfmon_numArchEventsZen2;
                     counter_map = zen2_counter_map;
@@ -2109,6 +2110,7 @@ perfmon_init_funcs(int* init_power, int* init_temp)
                 case ZEN2_RYZEN:
                 case ZEN2_RYZEN2:
                 case ZEN2_RYZEN3:
+                case ZEN2_LUCIENNE:
                     initThreadArch = perfmon_init_zen2;
                     initialize_power = TRUE;
                     perfmon_startCountersThread = perfmon_startCountersThread_zen2;
