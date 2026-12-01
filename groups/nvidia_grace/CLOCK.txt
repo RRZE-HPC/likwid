@@ -1,0 +1,13 @@
+SHORT Clock frequency
+
+EVENTSET
+PMC0  INST_RETIRED
+PMC1  CPU_CYCLES
+
+METRICS
+Runtime (RDTSC) [s] time
+Clock [MHz] 1.E-06*PMC1/time
+CPI  PMC1/PMC0
+
+LONG
+--
