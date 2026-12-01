@@ -422,6 +422,9 @@ typedef struct CUpti_Profiler_Host_Initialize_Params
     const char* pChipName;
     const uint8_t* pCounterAvailabilityImage;
     CUpti_Profiler_Host_Object* pHostObject;
+#if defined(CUDART_VERSION) && CUDART_VERSION >= 13000
+    const char* pSinglePassMetricSetName;
+#endif
 } CUpti_Profiler_Host_Initialize_Params;
 #define CUpti_Profiler_Host_Initialize_Params_STRUCT_SIZE CUPTI_PROFILER_STRUCT_SIZE(CUpti_Profiler_Host_Initialize_Params, pHostObject)
 
