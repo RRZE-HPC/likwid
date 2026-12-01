@@ -82,6 +82,7 @@ static uint64_t skipMask = 0x0;
 static int silent = 0;
 static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 
+
 void __attribute__((constructor (103))) init_pthread_overload(void)
 {
     char *str = NULL, *pinstr = NULL;
@@ -133,6 +134,7 @@ void __attribute__((constructor (103))) init_pthread_overload(void)
     {
         silent = 1;
     }
+
 }
 
 static int resolve_binpath(const char* exec, int len, char* abspath) {
@@ -144,8 +146,9 @@ static int resolve_binpath(const char* exec, int len, char* abspath) {
         strncpy(abspath, exec, len - 1);
         return 0;
     }
+    char* PATH_copy = strdup(getenv("PATH"));
 
-    for (j = 0, str = getenv("PATH"); ; j++, str = NULL) {
+    for (j = 0, str = PATH_copy; ; j++, str = NULL) {
         char* token = strtok_r(str, ":", &saveptr1);
         if (token) {
             int ret = snprintf(path, 1022, "%s/%s", token, exec);
@@ -153,6 +156,7 @@ static int resolve_binpath(const char* exec, int len, char* abspath) {
                 path[ret] = '\0';
                 if (!access(path, X_OK)) {
                     strncpy(abspath, path, len - 1);
+                    free(PATH_copy);
                     return 0;
                 }
             }
@@ -163,9 +167,48 @@ static int resolve_binpath(const char* exec, int len, char* abspath) {
 
     if (!access(exec, X_OK)) {
         strncpy(abspath, exec, len - 1);
+        free(PATH_copy);
+        return 0;
+    }
+    free(PATH_copy);
+    return -ENOENT;
+}
+
+static int resolve_libpath(const char* lib, int len, char* abspath) {
+    char path[1023] = { '\0' };
+    char* str = NULL, *saveptr1 = NULL;
+    int j = 0;
+
+    if (lib[0] == '/') {
+        strncpy(abspath, lib, len - 1);
+        return 0;
+    }
+    char* PATH_copy = strdup(getenv("LD_LIBRARY_PATH"));
+
+    for (j = 0, str = PATH_copy; ; j++, str = NULL) {
+        char* token = strtok_r(str, ":", &saveptr1);
+        if (token) {
+            int ret = snprintf(path, 1022, "%s/%s", token, lib);
+            if (ret > 0) {
+                path[ret] = '\0';
+                if (!access(path, R_OK)) {
+                    strncpy(abspath, path, len - 1);
+                    free(PATH_copy);
+                    return 0;
+                }
+            }
+        } else {
+            break;
+        }
+    }
+
+    if (!access(lib, R_OK)) {
+        strncpy(abspath, lib, len - 1);
+        free(PATH_copy);
         return 0;
     }
 
+    free(PATH_copy);
     return -ENOENT;
 }
 
@@ -249,32 +292,34 @@ pthread_create(pthread_t* thread,
             snprintf(file, sizeof(file), "/tmp/likwidpin.%ld", gettid());
             err = resolve_binpath("nm", 1024, (char*) wrapper);
             if (err == 0)  {
-				resolve_binpath("grep", 1024, (char*) grepper);
-                snprintf(cmd, sizeof(cmd), "%s %s 2>/dev/null | %s %x > %s",
-                             wrapper, abspath, grepper, ptr, file);
-                ret = system(cmd);
-                fpipe = fopen(file, "r");
-                if (!fpipe)
-                {
-                    //fprintf(stderr, "Problems reading symbols for shepherd thread detection with nm: %s\n", strerror(errno));
-                }
-                else
-                {
-                    if (fgets(buff, sizeof(buff), fpipe) == NULL) {
-                        // TODO, how should we handle this error correctly?
-                        //fprintf(stderr, "Problems reading symbols for shepherd thread detection with nm\n");
-                        fclose(fpipe);
-                    } else {
-                        char* tmp = strstr(buff, "monitor");
-                        if (tmp != NULL)
-                        {
-                            shepherd = 1;
-                            skipMask |= 1ULL<<(ncalled);
+                err = resolve_binpath("grep", 1024, (char*) grepper);
+                if (err == 0) {
+                    snprintf(cmd, sizeof(cmd), "%s %s 2>/dev/null | %s %x > %s",
+                                 wrapper, abspath, grepper, ptr, file);
+                    ret = system(cmd);
+                    fpipe = fopen(file, "r");
+                    if (!fpipe)
+                    {
+                        //fprintf(stderr, "Problems reading symbols for shepherd thread detection with nm: %s\n", strerror(errno));
+                    }
+                    else
+                    {
+                        if (fgets(buff, sizeof(buff), fpipe) == NULL) {
+                            // TODO, how should we handle this error correctly?
+                            //fprintf(stderr, "Problems reading symbols for shepherd thread detection with nm\n");
+                            fclose(fpipe);
+                        } else {
+                            char* tmp = strstr(buff, "monitor");
+                            if (tmp != NULL)
+                            {
+                                shepherd = 1;
+                                skipMask |= 1ULL<<(ncalled);
+                            }
+                            fclose(fpipe);
+                            snprintf(cmd, 511, "rm -f %s 2>/dev/null", file);
+                            ret = system(cmd);
+                            got_skipmask = 1;
                         }
-                        fclose(fpipe);
-                        snprintf(cmd, 511, "rm -f %s 2>/dev/null", file);
-                        ret = system(cmd);
-                        got_skipmask = 1;
                     }
                 }
             }
