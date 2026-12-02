@@ -46,6 +46,13 @@ extern const _SysFeatureList likwid_sysft_intel_cpu_prefetch_feature_list;
 
 extern const _SysFeatureList likwid_sysft_intel_8f_cpu_feature_list;
 
+
+/*********************************************************************************************************************/
+/*                          Intel Redwood Cove prefetchers                                                           */
+/*********************************************************************************************************************/
+
+extern const _SysFeatureList  likwid_sysft_intel_redwood_cove_cpu_prefetch_feature_list;
+
 /*********************************************************************************************************************/
 /*                          Intel Knights Landing prefetchers                                                        */
 /*********************************************************************************************************************/

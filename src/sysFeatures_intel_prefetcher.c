@@ -106,6 +106,73 @@ const _SysFeatureList likwid_sysft_intel_cpu_prefetch_feature_list = {
 };
 
 /*********************************************************************************************************************/
+/*                          Intel Redwood Cove prefetchers                                                           */
+/*********************************************************************************************************************/
+static int intel_cpu_l1_dcu_nextpage_getter(const LikwidDevice_t device, char** value)
+{
+    return likwid_sysft_readmsr_bit_to_string(device, MSR_PREFETCH_ENABLE, 4, true, value);
+}
+
+static int intel_cpu_l1_dcu_nextpage_setter(const LikwidDevice_t device, const char* value)
+{
+    return likwid_sysft_writemsr_bit_from_string(device, MSR_PREFETCH_ENABLE, 4, true, value);
+}
+
+static int intel_cpu_l2_amp_getter(const LikwidDevice_t device, char** value)
+{
+    return likwid_sysft_readmsr_bit_to_string(device, MSR_PREFETCH_ENABLE, 5, true, value);
+}
+
+static int intel_cpu_l2_amp_setter(const LikwidDevice_t device, const char* value)
+{
+    return likwid_sysft_writemsr_bit_from_string(device, MSR_PREFETCH_ENABLE, 5, true, value);
+}
+
+static int intel_cpu_llc_page_getter(const LikwidDevice_t device, char** value)
+{
+    return likwid_sysft_readmsr_bit_to_string(device, MSR_PREFETCH_ENABLE, 6, true, value);
+}
+
+static int intel_cpu_llc_page_setter(const LikwidDevice_t device, const char* value)
+{
+    return likwid_sysft_writemsr_bit_from_string(device, MSR_PREFETCH_ENABLE, 6, true, value);
+}
+
+static int intel_cpu_aop_getter(const LikwidDevice_t device, char** value)
+{
+    return likwid_sysft_readmsr_bit_to_string(device, MSR_PREFETCH_ENABLE, 7, true, value);
+}
+
+static int intel_cpu_aop_setter(const LikwidDevice_t device, const char* value)
+{
+    return likwid_sysft_writemsr_bit_from_string(device, MSR_PREFETCH_ENABLE, 7, true, value);
+}
+
+static int intel_cpu_stream_code_fetch_getter(const LikwidDevice_t device, char** value)
+{
+    return likwid_sysft_readmsr_bit_to_string(device, MSR_PREFETCH_ENABLE, 8, true, value);
+}
+
+static int intel_cpu_stream_code_fetch_setter(const LikwidDevice_t device, const char* value)
+{
+    return likwid_sysft_writemsr_bit_from_string(device, MSR_PREFETCH_ENABLE, 8, true, value);
+}
+
+static _SysFeature intel_redwood_cove_cpu_prefetch_features[] = {
+    {"l1_dcu_nextpage", "prefetch", "Next Page prefetcher", intel_cpu_l1_dcu_nextpage_getter, intel_cpu_l1_dcu_nextpage_setter, DEVICE_TYPE_HWTHREAD, intel_cpu_l2_hwpf_register_test, NULL},
+    {"l2_amp", "prefetch", "L2 Adaptive Multipath Probability (AMP) prefetcher", intel_cpu_l2_amp_getter, intel_cpu_l2_amp_setter, DEVICE_TYPE_HWTHREAD, intel_cpu_l2_hwpf_register_test, NULL},
+    {"llc_page", "prefetch", " LLC Page prefetcher", intel_cpu_llc_page_getter, intel_cpu_llc_page_setter, DEVICE_TYPE_HWTHREAD, intel_cpu_l2_hwpf_register_test, NULL},
+    {"aop", "prefetch", " Array of Pointers prefetcher", intel_cpu_aop_getter, intel_cpu_aop_setter, DEVICE_TYPE_HWTHREAD, intel_cpu_l2_hwpf_register_test, NULL},
+    {"stream_code_fetch", "prefetch", "Stream Prefetch Code Fetch", intel_cpu_stream_code_fetch_getter, intel_cpu_stream_code_fetch_setter, DEVICE_TYPE_HWTHREAD, intel_cpu_l2_hwpf_register_test, NULL},
+    //{"data_pf", "Data Dependent Prefetcher", DEVICE_TYPE_HWTHREAD},
+};
+
+const _SysFeatureList likwid_sysft_intel_redwood_cove_cpu_prefetch_feature_list = {
+    .num_features = ARRAY_COUNT(intel_redwood_cove_cpu_prefetch_features),
+    .features = intel_redwood_cove_cpu_prefetch_features,
+};
+
+/*********************************************************************************************************************/
 /*                          Intel 0x8F prefetchers                                                                   */
 /*********************************************************************************************************************/
 
