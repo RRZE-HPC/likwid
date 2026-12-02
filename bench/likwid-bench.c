@@ -192,7 +192,7 @@ int main(int argc, char** argv)
     bstring HLINE = bfromcstr("");
     binsertch(HLINE, 0, 80, '-');
     binsertch(HLINE, 80, 1, '\n');
-    int (*ownprintf)(const char *format, ...);
+
 #ifdef _ARCH_PPC
     int clsize = 128;
 #else
@@ -202,7 +202,6 @@ int main(int argc, char** argv)
     char defcompilepath[512] = "/tmp";
     char compilepath[513] = "";
     char compileflags[512] = "-shared -fPIC";
-    ownprintf = &printf;
     struct sigaction sig;
 
     /* Handling of command line options */
@@ -243,12 +242,12 @@ int main(int argc, char** argv)
                 print_version();
                 exit (EXIT_SUCCESS);
             case 'a':
-                ownprintf(TESTS"\n");
+                printf(TESTS"\n");
 
                 struct bstrList* l = dynbench_getall();
                 if (l)
                 {
-                    ownprintf("\nUser benchmarks:\n");
+                    printf("\nUser benchmarks:\n");
                     for (int i = 0; i < l->qty; i++)
                     {
                         if (dynbench_test(l->entry[i]))
@@ -306,62 +305,62 @@ int main(int argc, char** argv)
                 }
                 else
                 {
-                    ownprintf("Name: %s\n",test->name);
-                    ownprintf("Description: %s\n",test->desc);
-                    ownprintf("Number of streams: %d\n",test->streams);
-                    ownprintf("Loop stride: %d\n",test->stride);
+                    printf("Name: %s\n",test->name);
+                    printf("Description: %s\n",test->desc);
+                    printf("Number of streams: %d\n",test->streams);
+                    printf("Loop stride: %d\n",test->stride);
                     switch (test->type)
                     {
                         case INT:
-                            ownprintf("Data Type: Integer\n");
+                            printf("Data Type: Integer\n");
                             break;
                         case SINGLE:
-                            ownprintf("Data Type: Single precision float\n");
+                            printf("Data Type: Single precision float\n");
                             break;
                         case DOUBLE:
-                            ownprintf("Data Type: Double precision float\n");
+                            printf("Data Type: Double precision float\n");
                             break;
                     }
-                    ownprintf("Flops per element: %d\n",test->flops);
-                    ownprintf("Bytes per element: %d\n",test->bytes);
+                    printf("Flops per element: %d\n",test->flops);
+                    printf("Bytes per element: %d\n",test->bytes);
                     if (test->loads > 0 && test->stores > 0)
                     {
                         double ratio = (double)test->loads/(double)(test->stores+test->loads);
                         double load_bytes = ((double)test->bytes) * ratio;
-                        ownprintf("Load bytes per element: %.0f\n", load_bytes);
-                        ownprintf("Store bytes per element: %.0f\n",((double)test->bytes) - load_bytes);
+                        printf("Load bytes per element: %.0f\n", load_bytes);
+                        printf("Store bytes per element: %.0f\n",((double)test->bytes) - load_bytes);
                     }
                     else if (test->loads >= 0 && test->stores == 0)
                     {
-                        ownprintf("Load bytes per element: %d\n",test->bytes);
+                        printf("Load bytes per element: %d\n",test->bytes);
                     }
                     else if (test->loads == 0 && test->stores > 0)
                     {
-                        ownprintf("Store bytes per element: %d\n",test->bytes);
+                        printf("Store bytes per element: %d\n",test->bytes);
                     }
                     if (test->loads >= 0)
                     {
-                        ownprintf("Load Ops: %d\n",test->loads);
+                        printf("Load Ops: %d\n",test->loads);
                     }
                     if (test->stores >= 0)
                     {
-                        ownprintf("Store Ops: %d\n",test->stores);
+                        printf("Store Ops: %d\n",test->stores);
                     }
                     if (test->branches >= 0)
                     {
-                        ownprintf("Branches: %d\n",test->branches);
+                        printf("Branches: %d\n",test->branches);
                     }
                     if (test->instr_const >= 0)
                     {
-                        ownprintf("Constant instructions: %d\n",test->instr_const);
+                        printf("Constant instructions: %d\n",test->instr_const);
                     }
                     if (test->instr_loop >= 0)
                     {
-                        ownprintf("Loop instructions: %d\n",test->instr_loop);
+                        printf("Loop instructions: %d\n",test->instr_loop);
                     }
                     if (test->uops >= 0)
                     {
-                        ownprintf("Loop micro Ops (\u03BCOPs): %d\n",test->uops);
+                        printf("Loop micro Ops (\u03BCOPs): %d\n",test->uops);
                     }
                 }
                 bdestroy(testcase);
@@ -470,17 +469,17 @@ int main(int argc, char** argv)
     {
         bdestroy(testcase);
         AffinityDomains_t affinity = get_affinityDomains();
-        ownprintf("Number of Domains %d\n",affinity->numberOfAffinityDomains);
+        printf("Number of Domains %d\n",affinity->numberOfAffinityDomains);
         for (uint32_t i=0; i < affinity->numberOfAffinityDomains; i++ )
         {
-            ownprintf("Domain %d:\n",i);
-            ownprintf("\tTag %s:",affinity->domains[i].tag);
+            printf("Domain %d:\n",i);
+            printf("\tTag %s:",affinity->domains[i].tag);
 
             for ( uint32_t j=0; j < affinity->domains[i].numberOfProcessors; j++ )
             {
-                ownprintf(" %d",affinity->domains[i].processorList[j]);
+                printf(" %d",affinity->domains[i].processorList[j]);
             }
-            ownprintf("\n");
+            printf("\n");
         }
         exit (EXIT_SUCCESS);
     }
@@ -610,14 +609,15 @@ int main(int argc, char** argv)
     {
         globalNumberOfThreads += groups[i].numberOfThreads;
     }
-
-    ownprintf(bdata(HLINE));
-    ownprintf("LIKWID MICRO BENCHMARK\n");
-    ownprintf("Test: %s\n",test->name);
-    ownprintf(bdata(HLINE));
-    ownprintf("Using %" PRIu64 " work groups\n",numberOfWorkgroups);
-    ownprintf("Using %d threads\n",globalNumberOfThreads);
-    ownprintf(bdata(HLINE));
+    char *hline = NULL;
+    if (bdata(HLINE) != NULL) hline = bdata(HLINE);
+    printf(hline);
+    printf("LIKWID MICRO BENCHMARK\n");
+    printf("Test: %s\n",test->name);
+    printf(hline);
+    printf("Using %" PRIu64 " work groups\n",numberOfWorkgroups);
+    printf("Using %d threads\n",globalNumberOfThreads);
+    printf(hline);
 
 
     threads_init(globalNumberOfThreads);
@@ -631,10 +631,10 @@ int main(int argc, char** argv)
 #ifdef LIKWID_PERFMON
     if (getenv("LIKWID_FILEPATH") != NULL)
     {
-        ownprintf("Using Likwid Marker API\n");
+        printf("Using Likwid Marker API\n");
     }
     LIKWID_MARKER_INIT;
-    ownprintf(bdata(HLINE));
+    printf(hline);
 #endif
 
 
@@ -682,7 +682,7 @@ int main(int argc, char** argv)
 #ifdef DEBUG_LIKWID
     else
     {
-        ownprintf("Using manually selected iterations per thread\n");
+        printf("Using manually selected iterations per thread\n");
     }
 #endif
 
@@ -717,35 +717,35 @@ int main(int argc, char** argv)
 /*#if defined(__ARM_ARCH_7A__) || defined(__ARM_ARCH_8A)*/
 /*    if (maxCycles > 0)*/
 /*    {*/
-/*        ownprintf("WARNING: The cycle based values are calculated using the current but fixed CPU frequency on ARMv7/8\n");*/
+/*        printf("WARNING: The cycle based values are calculated using the current but fixed CPU frequency on ARMv7/8\n");*/
 /*    }*/
 /*    else*/
 /*    {*/
-/*        ownprintf(bdata(HLINE));*/
-/*        ownprintf("WARNING: All cycle based values will be zero on ARMv7!\n");*/
-/*        ownprintf("WARNING: The cycle count cannot be calculated because the clock frequency is not fixed.\n");*/
+/*        printf(bdata(HLINE));*/
+/*        printf("WARNING: All cycle based values will be zero on ARMv7!\n");*/
+/*        printf("WARNING: The cycle count cannot be calculated because the clock frequency is not fixed.\n");*/
 /*    }*/
 /*#endif*/
     int datatypesize = allocator_dataTypeLength(test->type);
     uint64_t size_per_thread = threads_data[0].data.size;
     uint64_t iters_per_thread = threads_data[0].data.iter;
     uint64_t datavol = iters_per_thread * realSize * test->bytes;
-    ownprintf(bdata(HLINE));
-    ownprintf("Cycles:\t\t\t%" PRIu64 "\n", maxCycles);
-    ownprintf("CPU Clock:\t\t%" PRIu64 "\n", timer_getCpuClock());
-    ownprintf("Cycle Clock:\t\t%" PRIu64 "\n", cyclesClock);
-    ownprintf("Time:\t\t\t%e sec\n", time);
-    ownprintf("Iterations:\t\t%" PRIu64 "\n", realIter);
-    ownprintf("Iterations per thread:\t%" PRIu64 "\n",iters_per_thread);
-    ownprintf("Inner loop executions:\t%d\n", (int)(((double)realSize)/((double)test->stride*globalNumberOfThreads)));
-    ownprintf("Size (Byte):\t\t%" PRIu64 "\n",  realSize * datatypesize * test->streams);
-    ownprintf("Size per thread:\t%" PRIu64 "\n", size_per_thread * datatypesize * test->streams);
-    ownprintf("Number of Flops:\t%" PRIu64 "\n", (iters_per_thread * realSize *  test->flops));
-    ownprintf("MFlops/s:\t\t%.2f\n",
+    printf(hline);
+    printf("Cycles:\t\t\t%" PRIu64 "\n", maxCycles);
+    printf("CPU Clock:\t\t%" PRIu64 "\n", timer_getCpuClock());
+    printf("Cycle Clock:\t\t%" PRIu64 "\n", cyclesClock);
+    printf("Time:\t\t\t%e sec\n", time);
+    printf("Iterations:\t\t%" PRIu64 "\n", realIter);
+    printf("Iterations per thread:\t%" PRIu64 "\n",iters_per_thread);
+    printf("Inner loop executions:\t%d\n", (int)(((double)realSize)/((double)test->stride*globalNumberOfThreads)));
+    printf("Size (Byte):\t\t%" PRIu64 "\n",  realSize * datatypesize * test->streams);
+    printf("Size per thread:\t%" PRIu64 "\n", size_per_thread * datatypesize * test->streams);
+    printf("Number of Flops:\t%" PRIu64 "\n", (iters_per_thread * realSize *  test->flops));
+    printf("MFlops/s:\t\t%.2f\n",
             1.0E-06 * ((double) (iters_per_thread * realSize *  test->flops) /  time));
-    ownprintf("Data volume (Byte):\t%llu\n",
+    printf("Data volume (Byte):\t%llu\n",
             LLU_CAST (datavol));
-    ownprintf("MByte/s:\t\t%.2f\n",
+    printf("MByte/s:\t\t%.2f\n",
             1.0E-06 * ( (double) (iters_per_thread * realSize * test->bytes) / time));
 
     size_t datasize = 0;
@@ -767,43 +767,43 @@ int main(int argc, char** argv)
     }
 
     cycPerCL = (double) maxCycles/((double)datavol/(clsize*datasize));
-    ownprintf("Cycles per update:\t%f\n", cycPerCL/perUpFactor);
-    ownprintf("Cycles per cacheline:\t%f\n", cycPerCL);
-    ownprintf("Loads per update:\t%ld\n", test->loads );
-    ownprintf("Stores per update:\t%ld\n", test->stores );
+    printf("Cycles per update:\t%f\n", cycPerCL/perUpFactor);
+    printf("Cycles per cacheline:\t%f\n", cycPerCL);
+    printf("Loads per update:\t%d\n", test->loads );
+    printf("Stores per update:\t%d\n", test->stores );
     if (test->loads > 0 && test->stores > 0)
     {
         double ratio = (double)test->loads/(double)(test->stores+test->loads);
         double load_bytes = ((double)test->bytes) * ratio;
-        ownprintf("Load bytes per element:\t%.0f\n", load_bytes);
-        ownprintf("Store bytes per elem.:\t%.0f\n",((double)test->bytes) - load_bytes);
+        printf("Load bytes per element:\t%.0f\n", load_bytes);
+        printf("Store bytes per elem.:\t%.0f\n",((double)test->bytes) - load_bytes);
     }
     else if (test->loads >= 0 && test->stores == 0)
     {
-        ownprintf("Load bytes per element:\t%d\n",test->bytes);
-        ownprintf("Store bytes per elem.:\t0\n");
+        printf("Load bytes per element:\t%d\n",test->bytes);
+        printf("Store bytes per elem.:\t0\n");
     }
     else if (test->loads == 0 && test->stores > 0)
     {
-        ownprintf("Load bytes per element:\t0\n");
-        ownprintf("Store bytes per elem.:\t%d\n",test->bytes);
+        printf("Load bytes per element:\t0\n");
+        printf("Store bytes per elem.:\t%d\n",test->bytes);
     }
     if ((test->loads > 0) && (test->stores > 0))
     {
-        ownprintf("Load/store ratio:\t%.2f\n", ((double)test->loads)/((double)test->stores) );
+        printf("Load/store ratio:\t%.2f\n", ((double)test->loads)/((double)test->stores) );
     }
     if ((test->instr_loop > 0) && (test->instr_const > 0))
     {
-        ownprintf("Instructions:\t\t%" PRIu64 "\n",
-                LLU_CAST ((double)realSize/test->stride)*test->instr_loop*threads_data[0].data.iter + test->instr_const );
+        printf("Instructions:\t\t%" PRIu64 "\n",
+                (long unsigned int) ((double)realSize/test->stride)*test->instr_loop*threads_data[0].data.iter + test->instr_const );
     }
     if (test->uops > 0)
     {
-        ownprintf("UOPs:\t\t\t%" PRIu64 "\n",
-                LLU_CAST ((double)realSize/test->stride)*test->uops*threads_data[0].data.iter);
+        printf("UOPs:\t\t\t%" PRIu64 "\n",
+                (long unsigned int) ((double)realSize/test->stride)*test->uops*threads_data[0].data.iter);
     }
 
-    ownprintf(bdata(HLINE));
+    printf(hline);
     threads_destroy(numberOfWorkgroups, test->streams);
     allocator_finalize();
     workgroups_destroy(&groups, numberOfWorkgroups, test->streams);
@@ -811,7 +811,7 @@ int main(int argc, char** argv)
 #ifdef LIKWID_PERFMON
     if (getenv("LIKWID_FILEPATH") != NULL)
     {
-        ownprintf("Writing Likwid Marker API results to file %s\n", getenv("LIKWID_FILEPATH"));
+        printf("Writing Likwid Marker API results to file %s\n", getenv("LIKWID_FILEPATH"));
     }
     LIKWID_MARKER_CLOSE;
 #endif

@@ -985,8 +985,10 @@ likwid_markerWriteFile(const char* markerfile)
             "Creating Marker file %s with %d regions %d groups and %d threads",
             markerfile, newNumberOfRegions, numberOfGroups, numberOfThreads);
     bstring thread_regs_grps = bformat("%d %d %d", numberOfThreads, newNumberOfRegions, numberOfGroups);
-    fprintf(file,"%s\n", bdata(thread_regs_grps));
-    DEBUG_PRINT(DEBUGLEV_DEVELOP, "%s", bdata(thread_regs_grps));
+    char* cthread_regs_grps = NULL;
+    if (bdata(thread_regs_grps) != NULL) cthread_regs_grps = bdata(thread_regs_grps);
+    fprintf(file,"%s\n", cthread_regs_grps);
+    DEBUG_PRINT(DEBUGLEV_DEVELOP, "%s", cthread_regs_grps);
     bdestroy(thread_regs_grps);
 
     for (int i=0; i<numberOfRegions; i++)
@@ -994,8 +996,10 @@ likwid_markerWriteFile(const char* markerfile)
         if (validRegions[i] == 0)
             continue;
         bstring tmp = bformat("%d:%s", newRegionID, perfmon_getTagOfRegion(i));
-        fprintf(file,"%s\n", bdata(tmp));
-        DEBUG_PRINT(DEBUGLEV_DEVELOP, "%s", bdata(tmp));
+        char* ctmp = NULL;
+        if (bdata(tmp)) ctmp = bdata(tmp);
+        fprintf(file,"%s\n", ctmp);
+        DEBUG_PRINT(DEBUGLEV_DEVELOP, "%s", ctmp);
         bdestroy(tmp);
         newRegionID++;
     }
@@ -1033,8 +1037,10 @@ likwid_markerWriteFile(const char* markerfile)
                     bconcat(l, tmp);
                     bdestroy(tmp);
                 }
-                fprintf(file,"%s\n", bdata(l));
-                DEBUG_PRINT(DEBUGLEV_DEVELOP, "%s", bdata(l));
+                char* cl = NULL;
+                if (bdata(l) != NULL) cl = bdata(l);
+                fprintf(file,"%s\n", cl);
+                DEBUG_PRINT(DEBUGLEV_DEVELOP, "%s", cl);
                 bdestroy(l);
             }
         }

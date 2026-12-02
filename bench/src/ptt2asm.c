@@ -593,9 +593,11 @@ static int open_function(bstring location, TestCase *testcase)
     void* (*owndlsym)(void*, const char*) = dlsym;
 
     dlerror();
-    testcase->dlhandle = dlopen(bdata(location), RTLD_LAZY);
+    char* clocation = NULL;
+    if (bdata(location) != NULL) clocation = bdata(location);
+    testcase->dlhandle = dlopen(clocation, RTLD_LAZY);
     if (!testcase->dlhandle) {
-        fprintf(stderr, "Error opening location %s: %s\n", bdata(location), dlerror());
+        fprintf(stderr, "Error opening location %s: %s\n", clocation, dlerror());
         return -1;
     }
     dlerror();
