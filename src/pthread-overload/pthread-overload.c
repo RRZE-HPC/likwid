@@ -286,7 +286,7 @@ pthread_create(pthread_t* thread,
         unsigned int ptr = ((void*)start_routine) - info.dli_fbase;
         int got_skipmask = 0;
 
-        int err = resolve_binpath(info.dli_fname, 1024, (char*)abspath);
+        int err = resolve_libpath(info.dli_fname, 1024, (char*)abspath);
         if (err == 0) {
             buff[0] = '\0';
             snprintf(file, sizeof(file), "/tmp/likwidpin.%ld", gettid());
