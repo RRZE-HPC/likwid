@@ -917,7 +917,7 @@ perfmon_check_counter_map(int cpu_id)
 }
 
 
-typedef int (*arch_perfmon_init_counter_map)(int num_in_counters, RegisterMap* in_counters, int* num_out_counters, RegisterMap** out_counters);
+typedef int (*arch_perfmon_init_counter_map)(int num_in_counters, RegisterMap* in_counters, int* num_out_counters, RegisterMap** out_counters, char** out_trans_types);
 
 int
 perfmon_init_maps(void)
@@ -1666,7 +1666,7 @@ perfmon_init_maps(void)
         DEBUG_PRINT(DEBUGLEV_DEVELOP, "Creating runtime counter map");
         int num_counters = 0;
         RegisterMap* counters = NULL;
-        err = post_counter_func(perfmon_numCounters, counter_map, &num_counters, &counters);
+        err = post_counter_func(perfmon_numCounters, counter_map, &num_counters, &counters, translate_types);
         if (err != 0) {
             errno = -err;
             ERROR_PRINT("Failed to generate arch-specific counter map");

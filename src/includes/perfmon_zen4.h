@@ -40,7 +40,7 @@ static int perfmon_numCountersZen4 = NUM_COUNTERS_ZEN4;
 static int perfmon_numArchEventsZen4 = NUM_ARCH_EVENTS_ZEN4;
 
 
-int zen4_init_counter_map(int num_in_counters, RegisterMap * in_counters, int* num_out_counters, RegisterMap ** out_counters) {
+int zen4_init_counter_map(int num_in_counters, RegisterMap * in_counters, int* num_out_counters, RegisterMap ** out_counters, char** out_trans_types) {
     unsigned eax = 0x80000022, ebx = 0x0, ecx = 0x0, edx = 0x0;
     CPUID(eax, ebx, ecx, edx);
     int umc_count = (ebx >> 16) & 0xFF;
@@ -97,6 +97,8 @@ int zen4_init_counter_map(int num_in_counters, RegisterMap * in_counters, int* n
                 out_umc->optionMask = ZEN4_VALID_OPTIONS_UMC;
                 out_count++;
             }
+            snprintf(out_trans_types[unit_type], strlen(out_trans_types[unit_type]), "/sys/bus/event_source/devices/amd_umc_%i", i);
+            snprintf(out_trans_types[unit_type+AMD_K19_UMC_MAX_UNITS], strlen(out_trans_types[unit_type]), "/sys/bus/event_source/devices/amd_umc_%i", i + umc_units);
         }
     }
     *num_out_counters = out_count;
