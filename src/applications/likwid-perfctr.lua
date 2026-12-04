@@ -743,9 +743,20 @@ if print_event ~= nil then
             local cuptilib = string.format("%s/extras/CUPTI/lib64", cudahome)
             likwid.setenv("LD_LIBRARY_PATH", cuptilib .. ":" .. ldpath)
         end
-        if cudahome then
-            tab = likwid.getGpuEventsAndCounters()
-            for d = 0, tab["numDevices"] - 1, 1 do
+        -- we need the gpulist to initialize nvmon
+        newgpulist = {}
+        for g = 1, cudatopo["numDevices"] do
+            num_cuda_gpus = num_cuda_gpus + 1
+            table.insert(newgpulist, cudatopo["devices"][g]["id"])
+        end
+        gpulist_cuda = newgpulist
+        -- nvmon has be initialized to initialize nvml which provides the smi events
+        if likwid.nvInit(num_cuda_gpus, gpulist_cuda) < 0 then
+            perfctr_exit(1)
+        end
+        tab = likwid.getCudaEventsAndCounters()
+        for d = 0, tab["numDevices"], 1 do
+            if tab["devices"][d] then
                 for _, e in pairs(tab["devices"][d]) do
                     if e["Name"]:match(case_insensitive_pattern(print_event)) then
                         local f = false
@@ -784,7 +795,7 @@ if print_event ~= nil then
             likwid.setenv("ROCP_METRICS", metrics_xml)
         end
         if rocmhome then
-            tab = likwid.getGpuEventsAndCounters_rocm()
+            tab = likwid.getRocmEventsAndCounters()
             for d = 0, tab["numDevices"] - 1, 1 do
                 for _, e in pairs(tab["devices"][d]) do
                     if e["Name"]:match(case_insensitive_pattern(print_event)) then
