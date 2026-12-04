@@ -178,11 +178,11 @@ cuda_topo_get_numDevices(void)
 }
 
 static int
-cuda_topo_get_numNode(int pci_bus, int pci_dev, int pci_domain)
+cuda_topo_get_numNode(int pci_domain, int pci_bus, int pci_dev, int pci_func)
 {
     char fname[1024];
     char buff[100];
-    int ret = snprintf(fname, 1023, "/sys/bus/pci/devices/0000:%02x:%02x.%1x/numa_node", pci_bus, pci_dev, pci_domain);
+    int ret = snprintf(fname, 1023, "/sys/bus/pci/devices/%04x:%02x:%02x.%1x/numa_node", pci_domain, pci_bus, pci_dev, pci_func);
     if (ret > 0)
     {
         fname[ret] = '\0';
@@ -324,7 +324,7 @@ topology_cuda_init()
             CU_CALL(ret = -ENOMEM; goto topology_gpu_init_error, cuDeviceGetAttribute, &cudaTopology.devices[i].integrated, CU_DEVICE_ATTRIBUTE_INTEGRATED, dev);
             CU_CALL(ret = -ENOMEM; goto topology_gpu_init_error, cuDeviceGetAttribute, &cudaTopology.devices[i].surfaceAlign, CU_DEVICE_ATTRIBUTE_SURFACE_ALIGNMENT, dev);
 
-            cudaTopology.devices[i].numaNode = cuda_topo_get_numNode(cudaTopology.devices[i].pciBus, cudaTopology.devices[i].pciDev, cudaTopology.devices[i].pciDom);
+            cudaTopology.devices[i].numaNode = cuda_topo_get_numNode(cudaTopology.devices[i].pciDom, cudaTopology.devices[i].pciBus, cudaTopology.devices[i].pciDev, 0);
         }
         cudaTopology.numDevices = num_devs;
     }
