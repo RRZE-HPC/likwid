@@ -108,21 +108,25 @@ cuda_topo_link_libraries(void)
 
     /* Attempt to guess if we were statically linked to libc, if so bail */
     if(_dl_non_dynamic_init != NULL) {
-        return -1;
+        return -ENOEXEC;
     }
     /* Need to link in the cuda libraries, if not found disable the component */
     topo_dl_libcuda = dlopen("libcuda.so", RTLD_NOW | RTLD_GLOBAL);
+    char *dlerr = dlerror();
     if (!topo_dl_libcuda)
     {
-        DEBUG_PRINT(DEBUGLEV_INFO, "CUDA library libcuda.so not found");
-        return -1;
+        DEBUG_PRINT(DEBUGLEV_INFO, "CUDA library libcuda.so not found: %s", dlerr);
+        return -ENOENT;
     }
+    dlerror();
     topo_dl_libcudart = dlopen("libcudart.so", RTLD_NOW | RTLD_GLOBAL | RTLD_NODELETE);
+    dlerr = dlerror();
     if (!topo_dl_libcudart)
     {
-        DEBUG_PRINT(DEBUGLEV_INFO, "CUDA library libcudart.so not found");
-        return -1;
+        DEBUG_PRINT(DEBUGLEV_INFO, "CUDA library libcudart.so not found: %s", dlerr);
+        return -ENOENT;
     }
+    dlerror();
     cuDeviceGet_ptr = DLSYM_AND_CHECK(topo_dl_libcuda, "cuDeviceGet");
     cuDeviceGetCount_ptr = DLSYM_AND_CHECK(topo_dl_libcuda, "cuDeviceGetCount");
     cuDeviceGetName_ptr = DLSYM_AND_CHECK(topo_dl_libcuda, "cuDeviceGetName");
@@ -159,20 +163,21 @@ cuda_topo_init(void)
 }
 
 static int
-cuda_topo_get_numDevices(void)
+cuda_topo_get_numDevices(int* count)
 {
-    int count = 0;
-    CUresult cuErr = cuDeviceGetCount_ptr(&count);
+    CUresult cuErr = cuDeviceGetCount_ptr(count);
     if (cuErr == CUDA_SUCCESS)
-        return count;
+        return 0;
 
     int ret = cuda_topo_init();
-    if (ret < 0)
+    if (ret < 0) {
         return ret;
+    }
 
-    cuErr = cuDeviceGetCount_ptr(&count);
-    if (cuErr == CUDA_SUCCESS)
-        return count;
+    cuErr = cuDeviceGetCount_ptr(count);
+    if (cuErr == CUDA_SUCCESS) {
+        return 0;
+    }
     DEBUG_PRINT(DEBUGLEV_INFO, "uDeviceGetCount failed even though cuda_topo_init succeeded: %d", cuErr);
     return -ELIBACC;
 }
@@ -220,17 +225,18 @@ topology_cuda_init()
         return EXIT_SUCCESS;
     }
     ret = cuda_topo_link_libraries();
-    if (ret != 0)
+    if (ret < 0)
     {
         return ret;
     }
-    int num_devs = cuda_topo_get_numDevices();
-    if (num_devs < 0)
+    int num_devs = 0;
+    ret = cuda_topo_get_numDevices(&num_devs);
+    if (ret < 0)
     {
-        return -ENODEV;
+        return ret;
     }
-    CUDA_CALL(ret = -1; goto topology_gpu_init_error, cudaDriverGetVersion,&cuda_version);
-    CUDA_CALL(ret = -1; goto topology_gpu_init_error, cudaRuntimeGetVersion,&cudart_version);
+    CUDA_CALL(ret = -1; goto topology_gpu_init_error, cudaDriverGetVersion, &cuda_version);
+    CUDA_CALL(ret = -1; goto topology_gpu_init_error, cudaRuntimeGetVersion, &cudart_version);
     if (num_devs > 0)
     {
         cudaTopology.devices = malloc(num_devs * sizeof(CudaDevice));
@@ -331,6 +337,7 @@ topology_cuda_init()
     topology_cuda_initialized = 1;
     return EXIT_SUCCESS;
 topology_gpu_init_error:
+    printf("topology_gpu_init_error\n");
     for (int j = 0; j < i; j++)
     {
         topology_cuda_cleanup(i-1, 0);

@@ -152,27 +152,6 @@ static void range_destroy(range_list_t *rlist)
     free(rlist);
 }
 
-static int misc_init(void)
-{
-    int err = topology_init();
-    if (err < 0)
-        return err;
-
-#ifdef LIKWID_WITH_NVMON
-    /* The topology init functions currently return both positive and negative
-     * error numbers :-/, so use this workaround for now. */
-    if (topology_cuda_init() != 0)
-        return -EPERM;
-#endif
-#ifdef LIKWID_WITH_ROCMON
-    if (topology_rocm_init() != 0)
-        return -EPERM;
-#endif
-    if (affinity_init())
-        return -EPERM;
-
-    return 0;
-}
 
 #if defined(LIKWID_WITH_NVMON) || defined(LIKWID_WITH_ROCMON)
 static int device_create_from_string_and_append(LikwidDeviceType type, const char *id, LikwidDeviceList_t dev_list)
@@ -360,9 +339,43 @@ static int parse_domain(const bstring dev_bstr, LikwidDeviceList_t dev_list)
 int likwid_devstr_to_devlist(const char *str, LikwidDeviceList_t *dev_list)
 {
     /* Init */
-    int err = misc_init();
-    if (err < 0)
+    int err = topology_init();
+    if (err < 0) {
+        errno = -err;
+        ERROR_PRINT("Failed to initialize CPU topology: %s", strerror(-err));
         return err;
+    }
+
+#ifdef LIKWID_WITH_NVMON
+    /* The topology init functions currently return both positive and negative
+     * error numbers :-/, so use this workaround for now. */
+    err = topology_cuda_init();
+    if (err != 0) {
+        errno = EPERM;
+        if (err < 0) {
+            errno = -err;
+        }
+        DEBUG_PRINT(DEBUGLEV_INFO, "Failed to initialize Nvidia GPU topology: %s", strerror(-err));
+        err = 0;
+    }
+#endif
+#ifdef LIKWID_WITH_ROCMON
+    err = topology_rocm_init();
+    if (err != 0) {
+        errno = EPERM;
+        if (err < 0) {
+            errno = -err;
+        }
+        DEBUG_PRINT(DEBUGLEV_INFO, "Failed to initialize AMD GPU topology: %s", strerror(-err));
+        err = 0;
+    }
+#endif
+    err = affinity_init();
+    if (err < 0) {
+        errno = -err;
+        ERROR_PRINT("Failed to initialize affinity module: %s", strerror(-err));
+        return -EPERM;
+    }
 
     /* Alloc list */
     LikwidDeviceList_t new_list = calloc(1, sizeof(_LikwidDeviceList));

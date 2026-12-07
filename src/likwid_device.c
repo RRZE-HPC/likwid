@@ -323,13 +323,15 @@ static int topo_init(void)
     /* The topology init functions currently return both positive and negative
      * error numbers :-/, so use this workaround for now. */
     err = topology_cuda_init();
-    if (err != 0)
-        return -EPERM;
+    if (err < 0) {
+        DEBUG_PRINT(DEBUGLEV_INFO, "Failed to initialize Nvidia GPU topology: %s", strerror(-err));
+    }
 #endif
 #ifdef LIKWID_WITH_ROCMON
     err = topology_rocm_init();
-    if (err != 0)
-        return -EPERM;
+    if (err != 0) {
+        DEBUG_PRINT(DEBUGLEV_INFO, "Failed to initialize AMD GPU topology: %s", strerror(-err));
+    }
 #endif
     return 0;
 }
