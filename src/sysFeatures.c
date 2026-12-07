@@ -47,6 +47,10 @@
 #include <sysFeatures_cpufreq.h>
 #include <sysFeatures_linux_numa_balancing.h>
 #include <sysFeatures_nvml.h>
+#include <sysFeatures_nvidia_power.h>
+#include <sysFeatures_linux_hugepages.h>
+#include <sysFeatures_linux_arm.h>
+#include <sysFeatures_linux_perf_event.h>
 
 static _SysFeatureList _feature_list = {0, NULL, NULL};
 
@@ -183,7 +187,21 @@ int likwid_sysft_init(void)
     err = likwid_sysft_init_linux_numa_balancing(&_feature_list);
     if (err < 0)
     {
-        ERROR_PRINT("Failed to initialize SysFeatures numa_balancing module");
+        ERROR_PRINT("Failed to initialize SysFeatures Linux numa_balancing module");
+        return err;
+    }
+    
+    err = likwid_sysft_init_linux_hugepages(&_feature_list);
+    if (err < 0)
+    {
+        ERROR_PRINT("Failed to initialize SysFeatures Linux hugepages module");
+        return err;
+    }
+
+    err = likwid_sysft_init_linux_perf_event(&_feature_list);
+    if (err < 0)
+    {
+        ERROR_PRINT("Failed to initialize SysFeatures Linux perf_event module");
         return err;
     }
 #ifdef LIKWID_WITH_NVMON
@@ -191,7 +209,16 @@ int likwid_sysft_init(void)
     if (err < 0)
         DEBUG_PRINT(DEBUGLEV_INFO, "Failed to initialize SysFeatures nvml module");
 #endif
-    
+#ifdef __ARM_ARCH_8A
+    if (cpuid_info.family == ARMV8_FAMILY && cpuid_info.vendor == DEFAULT_ARM && cpuid_info.part == NVIDIA_GRACE) {
+        err = likwid_sysft_init_nvidia_grace_power(&_feature_list);
+        if (err < 0)
+            DEBUG_PRINT(DEBUGLEV_INFO, "Failed to initialize SysFeatures nvidia_power module");
+    }
+    err = likwid_sysft_init_linux_arm(&_feature_list);
+    if (err < 0)
+            DEBUG_PRINT(DEBUGLEV_INFO, "Failed to initialize SysFeatures linux_ARM module");
+#endif
     DEBUG_PRINT(DEBUGLEV_DEVELOP, "Initialized %d features", _feature_list.num_features);
     return 0;
 }
