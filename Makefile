@@ -44,6 +44,14 @@ Q         ?= @
 # *.txt -> *.h (generated)
 
 include ./config.mk
+ifeq ($(COMPILER),GCC)
+ifeq ($(shell uname -m), aarch64)
+COMPILER := GCCARM
+endif
+ifeq ($(shell uname -m), ppcle64)
+COMPILER := GCCPOWER
+endif
+endif
 include $(MAKE_DIR)/include_$(COMPILER).mk
 include $(MAKE_DIR)/config_git.mk
 include $(MAKE_DIR)/config_checks.mk
