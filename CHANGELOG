@@ -1,3 +1,10 @@
+# Changelog 5.5.3
+- Fix pinning issue 'syntax error near unexpected token `fi''
+- Fix for AMD Zen4/5 UMC units in perf_event mode
+- Fix for CUDA >= 13.0
+- Nvidia Grace power measurements in sysfeatures
+- Some more sysfeatures (perf_event, huge_pages, ARM sve)
+
 # Changelog 5.5.2
 - Fixes for FP counting for AMD Zen in perf_event mode
 - Fixes for AMD Zen3+ UMC and Datafabric units
