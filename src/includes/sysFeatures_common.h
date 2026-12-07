@@ -58,4 +58,6 @@ int likwid_sysft_readmsr_bit_to_string(const LikwidDevice_t device, uint64_t reg
 int likwid_sysft_writemsr_field(const LikwidDevice_t device, uint64_t reg, int bitoffset, int width, uint64_t value);
 int likwid_sysft_writemsr_bit_from_string(const LikwidDevice_t device, uint64_t reg, int bitoffset, bool invert, const char *value);
 
+int likwid_sysft_write_file(const char* filename, size_t len, const char* data);
+
 #endif

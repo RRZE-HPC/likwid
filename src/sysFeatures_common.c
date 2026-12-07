@@ -586,3 +586,19 @@ int likwid_sysft_writemsr_bit_from_string(const LikwidDevice_t device, uint64_t 
         field = !field;
     return likwid_sysft_writemsr_field(device, reg, bitoffset, 1, field);
 }
+
+
+int likwid_sysft_write_file(const char* filename, size_t len, const char* data) {
+    int err = 0;
+    FILE* fp = fopen(filename, "w");
+    if (fp != NULL) {
+        ssize_t ret = fwrite(data, sizeof(char), len, fp);
+        if (ret < 0) {
+            err = -errno;
+        }
+        fclose(fp);
+    } else {
+        err = -errno;
+    }
+    return err;
+}
