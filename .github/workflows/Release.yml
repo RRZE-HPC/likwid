@@ -253,8 +253,8 @@ jobs:
 
     # See: https://github.com/softprops/action-gh-release
     - name: Pre-Release
-      uses: softprops/action-gh-release@v1
-      if: startsWith(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v3
+      if: github.ref_type == 'tag'
       with:
         name: likwid-${{steps.get_version.outputs.VERSION}}
-        prerelease: contains(${{steps.get_version.outputs.VERSION}}, 'rc')
+        prerelease: contains("${{steps.get_version.outputs.VERSION}}", 'rc')
