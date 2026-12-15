@@ -45,7 +45,7 @@ set(LIKWID_FORTRAN_INTERFACE @FORTRAN_INTERFACE@)
 
 # create an imported target library that CMake projects can just "link" to.
 # e.g. target_link_libraries(myexe PUBLIC likwid::likwid)
-add_library(likwid-library INTERFACE)
+add_library(likwid-library INTERFACE IMPORTED)
 add_library(likwid::likwid ALIAS likwid-library)
 
 #------------------------------------------------------------------------------#
