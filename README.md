@@ -84,6 +84,7 @@ ARM
 - ARM Neoverse V1
 - HiSilicon TSV110
 - Apple M1 (only with Linux)
+- Nvidia Grace
 
 POWER (experimental)
 - IBM POWER8
