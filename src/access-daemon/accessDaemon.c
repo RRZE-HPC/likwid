@@ -3797,6 +3797,7 @@ int main(void)
                     case ZEN2_RYZEN:
                     case ZEN2_RYZEN2:
                     case ZEN2_RYZEN3:
+                    case ZEN2_LUCIENNE:
                         allowed = allowed_amd17_zen2;
                         break;
                     default:

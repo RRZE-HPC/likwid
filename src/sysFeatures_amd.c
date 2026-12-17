@@ -393,6 +393,7 @@ static const _HWArchFeatures amd_arch_features[] = {
     { ZEN_FAMILY,  ZEN2_RYZEN,        amd_k17_cpu_feature_inputs      },
     { ZEN_FAMILY,  ZEN2_RYZEN2,       amd_k17_cpu_feature_inputs      },
     { ZEN_FAMILY,  ZEN2_RYZEN3,       amd_k17_cpu_feature_inputs      },
+    { ZEN_FAMILY,  ZEN2_LUCIENNE,     amd_k17_cpu_feature_inputs      },
     { ZEN3_FAMILY, ZEN3_RYZEN,        amd_k19_zen3_cpu_feature_inputs },
     { ZEN3_FAMILY, ZEN3_RYZEN2,       amd_k19_zen3_cpu_feature_inputs },
     { ZEN3_FAMILY, ZEN3_RYZEN3,       amd_k19_zen3_cpu_feature_inputs },

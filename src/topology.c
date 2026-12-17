@@ -1220,6 +1220,7 @@ int topology_setName(void)
         case ZEN2_RYZEN:
         case ZEN2_RYZEN2:
         case ZEN2_RYZEN3:
+        case ZEN2_LUCIENNE:
             cpuid_info.name          = amd_zen2_str;
             cpuid_info.short_name    = short_zen2;
             cpuid_info.supportUncore = 1;
