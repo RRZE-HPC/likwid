@@ -172,7 +172,7 @@ rocm-gen:
   tags:
     - testcluster
   variables:
-    SLURM_NODELIST: milan1
+    SLURM_NODELIST: aquavan2
   script: 
    - test/gitlab-ci/generate_rocm_jobs.sh > rocm-pipeline.yml
   artifacts:
